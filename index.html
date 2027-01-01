@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing psychology trainer</title>
+<meta name="claude:search" content="A study trainer for 71 marketing psychology principles and mental models such as anchoring, loss aversion and the Pareto principle. Answer multiple-choice rounds of ten, drill recall cards, or read the full reference list, with mastery tracked per category in a side panel. Black ink on white sheets with a yellow highlighter, like a marked-up workbook or Anki deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+/* Black ink, white sheet, one highlighter. Yellow = known / correct, red = missed; neither is used for anything else. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f4f4,#121314);--surface:light-dark(#ffffff,#1c1e1f);--surface-hover:light-dark(#f6f7f7,#272a2b);
+  --border:light-dark(#d9dcdd,#34383a);--rule:light-dark(#8b9193,#6c7376);
+  --text:light-dark(#151718,#eff1f1);--text-secondary:light-dark(#585e61,#a4abae);
+  --positive:light-dark(#ffd60a,#ffd60a);--positive-line:light-dark(#151718,#ffd60a);--on-positive:light-dark(#151718,#151718);--negative:light-dark(#c02d14,#ff8a70);
+  --serif:Literata,Georgia,"Times New Roman",serif;--ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light],.theme-light{color-scheme:light}
+:root[data-theme=dark],.theme-dark{color-scheme:dark}
+
+body{background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:clip;accent-color:var(--positive-line);caret-color:var(--positive-line)}
+::selection{background:var(--positive);color:var(--on-positive)}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+h2{font:600 1.0625rem/1.3 var(--serif)}
+.serif{font-family:var(--serif)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:3px;cursor:pointer}
+:focus-visible{outline:2px solid var(--positive-line);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:10px 14px;border-radius:3px;z-index:50}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(20px,3vw)}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+
+/* header: same two columns as the page, so the switch ends on the sheet's edge and the counts sit over the rail */
+header{background:var(--bg);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.htop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding-block:14px}
+h1{font:600 1.5rem/1.15 var(--serif);letter-spacing:-.015em}
+.brand span{display:block;font-size:13px;color:var(--text-secondary);margin-top:2px}
+.tabs{display:flex;gap:2px;padding:3px;background:var(--surface);border:1px solid var(--rule);border-radius:5px}
+.tabs button{min-height:38px;background:none;border:0;padding:0 18px;font-size:15px;font-weight:500;color:var(--text-secondary);transition:background .15s,color .15s}
+.tabs button:hover{background:var(--surface-hover);color:var(--text)}
+.tabs button[aria-selected=true]{background:var(--text);color:var(--bg)}
+.hstat{display:flex;gap:20px;padding-left:56px;box-sizing:content-box;width:296px;font-size:14px;color:var(--text-secondary)}
+.hstat div{display:flex;align-items:baseline;gap:6px}
+.hstat b{font:600 1.25rem/1 var(--serif);color:var(--text);font-variant-numeric:tabular-nums lining-nums}
+
+/* layout */
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:56px;align-items:start;padding-block:32px 64px}
+.rail{position:sticky;top:108px}
+
+/* the plate: one sheet with an engraved inner keyline */
+.plate{position:relative;background:var(--surface);border:1px solid var(--rule);padding:clamp(28px,4vw,48px)}
+.plate::before{content:"";position:absolute;inset:6px;border:1px solid var(--border);pointer-events:none}
+.plate>*{position:relative}
+
+/* answer record */
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px;
+  font-size:14px;color:var(--text-secondary);min-height:26px}
+.marks{display:flex;gap:4px}
+.mark{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--border);font-size:12px;font-style:normal;
+  font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.mark .ic{width:14px;height:14px;stroke-width:2.5}
+.mark.ok{background:var(--positive);border-color:var(--positive-line);color:var(--on-positive)}
+.mark.no{border-color:var(--negative);color:var(--negative)}
+.mark.now{border:2px solid var(--text);color:var(--text);font-weight:700}
+
+/* quiz */
+.prompt{font-size:clamp(1.375rem,2.4vw,1.8125rem);line-height:1.38;letter-spacing:-.008em;max-width:34em;text-wrap:pretty}
+.kind{font-weight:600;margin-top:32px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;min-height:60px;background:var(--surface);
+  border:1px solid var(--rule);padding:12px 16px;transition:background .15s,border-color .15s}
+.opt span{font:500 1.0625rem/1.3 var(--serif);flex:1}
+.opt i{font-style:normal;font-size:13px;font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.opt:hover:not(:disabled){background:var(--surface-hover);border-color:var(--text)}
+.opt:active:not(:disabled){background:var(--border)}
+.opt:disabled{cursor:default;border-color:var(--border);color:var(--text-secondary)}
+.opt.right{color:var(--on-positive);border-color:var(--positive-line);background:linear-gradient(var(--positive),var(--positive)) 0/100% 100% no-repeat border-box;
+  animation:ink .45s var(--ease) both}
+.opt.wrong{color:var(--negative);border-color:var(--negative)}
+.opt.right i,.opt.wrong i{color:inherit}
+.learn{margin-top:32px;padding-top:24px;border-top:1px solid var(--border)}
+.verdict{display:flex;align-items:center;gap:8px;font-weight:600}
+.verdict.no{color:var(--negative)}.verdict.ok{color:var(--positive-line)}
+.learn h3{font:700 1.75rem/1.2 var(--serif);letter-spacing:-.015em;margin-top:6px}
+.facts{display:grid;gap:14px;margin-top:14px}
+.facts div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 20px}
+.facts dt{font-size:14px;line-height:1.35;color:var(--text-secondary);padding-top:3px}
+.facts dd{font-size:1.0625rem;line-height:1.5;max-width:60ch}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);border:1px solid var(--rule);
+  padding:0 20px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-hover);border-color:var(--text)}
+.btn:active{background:var(--border)}
+.btn.solid{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.btn.solid:hover{background:color-mix(in srgb,var(--text) 84%,var(--bg))}
+.btn.solid:active{background:color-mix(in srgb,var(--text) 72%,var(--bg))}
+
+/* results */
+.big{font:700 clamp(4rem,9vw,5.5rem)/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
+.big small{font-size:.45em;color:var(--text-secondary);font-weight:400;letter-spacing:0}
+.score>p{font-size:1.0625rem;margin-top:12px}
+.missed{margin-top:28px;border-bottom:1px solid var(--border)}
+.missed li{list-style:none;border-top:1px solid var(--border);padding:14px 0;display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:4px 24px}
+.missed b{font:600 1.0625rem/1.4 var(--serif)}
+.missed span{color:var(--text-secondary);font-size:15px}
+
+/* recall */
+.rc{min-height:clamp(320px,46vh,420px);display:flex;flex-direction:column}
+.rc .body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.rc .name{font:700 clamp(2rem,4.6vw,3.25rem)/1.1 var(--serif);letter-spacing:-.022em;text-wrap:balance}
+.rc .cue{color:var(--text-secondary);max-width:60ch}
+.rc .facts{border-top:1px solid var(--border);padding-top:20px;margin-top:4px;animation:unveil .4s var(--ease) both}
+.strength{display:inline-flex;align-items:center;gap:8px}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px}
+.grade i{font-style:normal;font-size:13px;color:var(--text-secondary)}
+.grade .g0{border-color:var(--negative);color:var(--negative)}
+.grade .g2{border-color:var(--positive-line);color:var(--positive-line)}
+.grade .g2:hover{background:var(--positive);color:var(--on-positive)}
+.grade .g0 i,.grade .g2 i{color:inherit}
+
+/* one cell = one principle; the ink level is how well it is known */
+.cells{display:flex;gap:2px}
+.cell{--lv:0%;width:calc((100% - 42px)/22);height:15px;flex:none;border:1px solid var(--rule);
+  background:linear-gradient(to top,var(--positive) var(--lv),transparent var(--lv))}
+.cell.l1{--lv:33%}.cell.l2{--lv:66%}.cell.l3{--lv:100%;border-color:var(--positive-line)}
+.cell.key{width:11px}
+
+/* reference */
+.search input{width:100%;background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:12px 16px;min-height:48px}
+.search input:hover{border-color:var(--text)}
+::placeholder{color:var(--text-secondary);opacity:1}
+.search+.meta{margin:14px 0 28px}
+.group{margin-bottom:48px}
+.group h2{display:flex;align-items:baseline;justify-content:space-between;font-size:1.375rem;letter-spacing:-.012em;
+  padding-bottom:10px;border-bottom:2px solid var(--text)}
+.group h2 em{font:500 14px Inter,system-ui,sans-serif;letter-spacing:0;color:var(--text-secondary)}
+.item{display:grid;grid-template-columns:minmax(0,12.5rem) minmax(0,1fr);gap:8px 32px;border-bottom:1px solid var(--border);padding:22px 0}
+.item h3{font:600 1.1875rem/1.3 var(--serif)}
+.item .strength{font-size:13px;color:var(--text-secondary);margin-top:8px}
+.item p{max-width:64ch}
+.item .ap{color:var(--text-secondary);margin-top:8px}
+.none .btn{margin-top:16px}
+
+/* rail: printed straight onto the paper, so the plate stays the only sheet */
+.mast{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:2px 14px}
+.mast h2{grid-column:1/-1}
+.n{font:700 3.25rem/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
+.mast p{font-size:14px;line-height:1.35;color:var(--text-secondary);padding-bottom:5px}
+.cats{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.cats h2{margin-bottom:6px}
+.cats button[data-cat]{display:block;width:calc(100% + 20px);margin-inline:-10px;text-align:left;background:none;border:1px solid transparent;
+  padding:7px 9px 9px;transition:background .15s}
+.cats button[data-cat]:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.cats button[aria-pressed=true]{background:var(--surface);border-color:var(--text)}
+.row{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:5px}
+.row b{font-weight:500}
+.row .ic{width:14px;height:14px;stroke-width:2.5}
+.row em{font-style:normal;margin-left:auto;font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.key-row{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--text-secondary)}
+.key-row span{display:flex;align-items:center;gap:6px}
+.cats .all{width:100%;margin-top:14px;font-size:14px}
+.ask{margin-top:20px;padding-top:18px;border-top:1px solid var(--rule)}
+.ask label{display:block;font-size:14px;color:var(--text-secondary);margin:2px 0 8px}
+.ask select{width:100%;background:var(--surface);border:1px solid var(--rule);padding:0 12px;font-size:15px}
+.ask select:hover{border-color:var(--text)}
+.link{background:none;border:0;font-size:14px;color:var(--text-secondary);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;margin-top:4px}
+.link:hover{color:var(--text);text-decoration-color:currentColor}
+
+footer{border-top:1px solid var(--rule);padding-block:24px 40px;color:var(--text-secondary);font-size:14px}
+footer .wrap{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}
+footer .btn{color:var(--text)}
+footer a{color:inherit;text-underline-offset:3px}
+.keys{font-size:13px;color:var(--text-secondary);margin-top:14px}
+kbd{font:inherit;font-size:12px;border:1px solid var(--rule);border-radius:3px;padding:1px 6px;background:var(--surface)}
+
+@keyframes ink{from{background-size:0 100%;color:var(--text)}}
+@keyframes unveil{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+
+@media (max-height:780px) and (min-width:981px){.rail{position:static}}
+@media (max-width:980px){
+  main{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:28px 48px}
+  .rail{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .cats{grid-column:1;grid-row:1/4;margin:0;padding:0;border:0}
+  .mast{grid-column:2;align-self:start}
+  header{position:static}
+  .htop{grid-template-columns:minmax(0,1fr) auto;gap:12px 24px}
+  .hstat{grid-column:1/-1;padding:0;width:auto}
+}
+@media (max-width:620px){
+  .wrap{padding-inline:16px}
+  .htop{grid-template-columns:minmax(0,1fr)}
+  .tabs{order:3}
+  .tabs button{flex:1;padding:0 8px;min-height:42px}
+  main{padding-top:20px}
+  .plate{padding:28px 22px}
+  .plate::before{inset:5px}
+  .opts{grid-template-columns:1fr;gap:8px}
+  .opt{min-height:54px}
+  .facts div,.missed li,.item{grid-template-columns:minmax(0,1fr)}
+  .go .btn{flex:1 1 auto}
+  .grade{gap:8px}.grade .btn{padding:0 8px}.grade i{display:none}
+  .keys{display:none}
+  .rail{display:block}
+  .cats{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+}
+@media (pointer:coarse){.cats button[data-cat]{padding-block:10px 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  header,.rail,.go,.opts,.kind,footer,.keys,.search{display:none!important}
+  main{display:block}body{background:#fff;color:#000}
+  .plate,.plate::before{border:0}.item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+
+<header role="banner">
+  <div class="wrap">
+    <div class="htop">
+      <div class="brand">
+        <h1>Marketing psychology trainer</h1>
+        <span>71 principles · 6 categories</span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Study mode">
+        <button role="tab" id="tQuiz" aria-selected="true">Quiz</button>
+        <button role="tab" id="tRecall" aria-selected="false">Recall</button>
+        <button role="tab" id="tBrowse" aria-selected="false">Reference</button>
+      </div>
+      <div class="hstat">
+        <div><b id="sStreak">0</b>streak</div>
+        <div><b id="sBest">0</b>best</div>
+        <div><b id="sRounds">0</b>rounds</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="wrap">
+  <div>
+    <section id="pQuiz" aria-label="Quiz"></section>
+    <section id="pRecall" aria-label="Recall practice" hidden></section>
+    <section id="pBrowse" aria-label="Reference list" hidden></section>
+    <p class="keys" id="keys"></p>
+    <div class="sr" aria-live="polite" id="live"></div>
+  </div>
+
+  <aside class="rail" aria-label="Progress and deck">
+    <div class="mast">
+      <h2>Mastery</h2>
+      <div class="n"><span id="mN">0</span>%</div>
+      <p id="mP">0 of 71 principles known</p>
+    </div>
+    <div class="cats">
+      <h2>Categories</h2>
+      <div id="catList"></div>
+      <p class="key-row"><span><i class="cell key"></i>New</span><span><i class="cell key l2"></i>Learning</span><span><i class="cell key l3"></i>Known</span></p>
+      <button class="all btn" id="catAll">Show all 71</button>
+    </div>
+    <div class="ask">
+      <h2>Round</h2>
+      <label for="askSel">Quiz questions ask with</label>
+      <select id="askSel">
+        <option value="mixed">Definition or application</option>
+        <option value="definition">Definition only</option>
+        <option value="application">Application only</option>
+      </select>
+      <button class="link" id="reset">Reset all progress</button>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div class="wrap">
+    <button class="btn" id="copyCsv">Copy Anki CSV</button>
+    <span id="csvMsg">Front is the name, back is the definition and application, tag is the category. Same data as <a href="anki.csv">anki.csv</a>.</span>
+  </div>
+</footer>
+
+<script type="application/json" id="data">
+[{"id":1,"name":"First Principles","category":"Foundational Thinking","definition":"Break problems down to basic truths and build solutions from there instead of copying competitors. Use the 5 Whys to find root causes.","application":"Don't assume you need content marketing because competitors do. Ask why you need it, what problem it solves, and whether there's a better solution."},{"id":2,"name":"Jobs to Be Done","category":"Foundational Thinking","definition":"People don't buy products, they 'hire' them to get a job done. Focus on the outcome, not the features.","application":"A drill buyer wants a hole, not a drill. Frame your product around the job it accomplishes, not its specs."},{"id":3,"name":"Circle of Competence","category":"Foundational Thinking","definition":"Know what you're good at and stay within it. Go outside only with proper learning or expert help.","application":"Don't chase every channel. Double down where you have genuine expertise and competitive advantage."},{"id":4,"name":"Inversion","category":"Foundational Thinking","definition":"Instead of asking 'How do I succeed?', ask 'What would guarantee failure?' and avoid those things.","application":"List everything that would make a campaign fail (confusing messaging, wrong audience, slow landing page), then prevent each."},{"id":5,"name":"Occam's Razor","category":"Foundational Thinking","definition":"The simplest explanation is usually correct. Don't attribute results to complex causes when simple ones suffice.","application":"If conversions dropped, check the obvious first (broken form, page speed) before suspecting complex attribution issues."},{"id":6,"name":"Pareto Principle (80/20)","category":"Foundational Thinking","definition":"Roughly 80% of results come from 20% of efforts. Identify and focus on the vital few.","application":"Find the 20% of channels, customers, or content driving 80% of results. Cut or reduce the rest."},{"id":7,"name":"Local vs. Global Optima","category":"Foundational Thinking","definition":"A local optimum is the best solution nearby; a global optimum is the best overall. Don't get stuck optimizing the wrong thing.","application":"Optimizing email subject lines (local) won't help if email isn't the right channel (global). Zoom out before zooming in."},{"id":8,"name":"Theory of Constraints","category":"Foundational Thinking","definition":"Every system has one bottleneck limiting throughput. Find and fix that constraint before optimizing elsewhere.","application":"If your funnel converts well but traffic is low, more conversion optimization won't help. Fix traffic first."},{"id":9,"name":"Opportunity Cost","category":"Foundational Thinking","definition":"Every choice has a cost: what you give up by not choosing the alternatives.","application":"Time on a low-ROI channel is time not spent on high-ROI activities. Always compare against alternatives."},{"id":10,"name":"Law of Diminishing Returns","category":"Foundational Thinking","definition":"After a point, additional investment yields progressively smaller gains.","application":"The 10th blog post won't have the same impact as the first. Know when to diversify rather than double down."},{"id":11,"name":"Second-Order Thinking","category":"Foundational Thinking","definition":"Consider not just the immediate effects of a decision, but the effects of those effects.","application":"A flash sale boosts revenue (first order) but may train customers to wait for discounts (second order)."},{"id":12,"name":"Map ≠ Territory","category":"Foundational Thinking","definition":"Models and data represent reality but aren't reality. Don't confuse the dashboard with the actual customer experience.","application":"A customer persona is a useful model, but real customers are more complex. Stay in touch with actual users."},{"id":13,"name":"Probabilistic Thinking","category":"Foundational Thinking","definition":"Think in probabilities, not certainties. Estimate likelihoods and plan for multiple outcomes.","application":"Don't bet everything on one campaign. Spread risk and plan for scenarios where your primary strategy underperforms."},{"id":14,"name":"Barbell Strategy","category":"Foundational Thinking","definition":"Combine extreme safety with small high-risk/high-reward bets. Avoid the mediocre middle.","application":"Put ~80% of budget into proven channels and ~20% into experimental bets. Skip moderate-risk, moderate-reward options."},{"id":15,"name":"Fundamental Attribution Error","category":"Buyers & Human Psychology","definition":"People attribute others' behavior to character rather than circumstances.","application":"When customers don't convert, examine your process before blaming them. The checkout was probably confusing; they're probably not 'unserious'."},{"id":16,"name":"Mere Exposure Effect","category":"Buyers & Human Psychology","definition":"People prefer things they've seen before. Familiarity breeds liking.","application":"Consistent brand presence builds preference over time. Repetition across channels creates comfort and trust."},{"id":17,"name":"Availability Heuristic","category":"Buyers & Human Psychology","definition":"People judge likelihood by how easily examples come to mind. Recent or vivid events seem more common.","application":"Case studies and testimonials make success feel achievable. Make positive outcomes easy to imagine."},{"id":18,"name":"Confirmation Bias","category":"Buyers & Human Psychology","definition":"People seek information that confirms existing beliefs and ignore contradictory evidence.","application":"Learn what your audience already believes and align messaging with it. Fighting beliefs head-on rarely works."},{"id":19,"name":"The Lindy Effect","category":"Buyers & Human Psychology","definition":"The longer something has survived, the longer it's likely to continue. Old ideas often outlast new ones.","application":"Proven principles (clear value props, social proof) outlast trendy tactics. Don't abandon fundamentals for fads."},{"id":20,"name":"Mimetic Desire","category":"Buyers & Human Psychology","definition":"People want things because others want them. Desire is socially contagious.","application":"Show that desirable people want your product. Waitlists, exclusivity, and social proof trigger mimetic desire."},{"id":21,"name":"Sunk Cost Fallacy","category":"Buyers & Human Psychology","definition":"People keep investing in something because of past investment, even when it's no longer rational.","application":"Know when to kill underperforming campaigns. Past spend shouldn't justify future spend if results aren't there."},{"id":22,"name":"Endowment Effect","category":"Buyers & Human Psychology","definition":"People value things more once they own them.","application":"Free trials, samples, and freemium let customers 'own' the product, making them reluctant to give it up."},{"id":23,"name":"IKEA Effect","category":"Buyers & Human Psychology","definition":"People value things more when they've put effort into creating them.","application":"Let customers customize, configure, or build something. Their investment raises perceived value and commitment."},{"id":24,"name":"Zero-Price Effect","category":"Buyers & Human Psychology","definition":"Free isn't just a low price, it's psychologically different. 'Free' triggers disproportionate preference.","application":"Free tiers, trials, and free shipping have outsized appeal. The jump from paid to free is bigger than between two small prices (e.g. $1 to $0 vs $2 to $1)."},{"id":25,"name":"Hyperbolic Discounting / Present Bias","category":"Buyers & Human Psychology","definition":"People strongly prefer immediate rewards over future ones, even when waiting is more rational.","application":"Emphasize immediate benefits ('Start saving time today') over future ones ('You'll see ROI in 6 months')."},{"id":26,"name":"Status-Quo Bias","category":"Buyers & Human Psychology","definition":"People prefer the current state of affairs. Change requires effort and feels risky.","application":"Reduce friction to switch and make the transition feel safe. 'Import your data in one click.'"},{"id":27,"name":"Default Effect","category":"Buyers & Human Psychology","definition":"People tend to accept pre-selected options. Defaults are powerful.","application":"Pre-select the plan you want customers to choose. Opt-out beats opt-in for subscriptions (ethically applied)."},{"id":28,"name":"Paradox of Choice","category":"Buyers & Human Psychology","definition":"Too many options overwhelm and paralyze. Fewer choices often lead to more decisions.","application":"Limit options. Three pricing tiers beat seven. Recommend a single 'best for most' option."},{"id":29,"name":"Goal-Gradient Effect","category":"Buyers & Human Psychology","definition":"People accelerate effort as they approach a goal. Visible progress motivates action.","application":"Show progress bars, completion percentages, and 'almost there' messaging to drive completion."},{"id":30,"name":"Peak-End Rule","category":"Buyers & Human Psychology","definition":"People judge experiences by the peak (best or worst moment) and the end, not the average.","application":"Design memorable peaks (surprise upgrades, delightful moments) and strong endings (thank-you pages, follow-up emails)."},{"id":31,"name":"Zeigarnik Effect","category":"Buyers & Human Psychology","definition":"Unfinished tasks occupy the mind more than completed ones. Open loops create tension.","application":"'You're 80% done' pulls people to finish. Incomplete profiles, abandoned carts, and cliffhangers leverage this."},{"id":32,"name":"Pratfall Effect","category":"Buyers & Human Psychology","definition":"Competent people become more likable when they show a small flaw. Perfection is less relatable.","application":"Admitting a weakness ('We're not the cheapest, but...') can increase trust and differentiation."},{"id":33,"name":"Curse of Knowledge","category":"Buyers & Human Psychology","definition":"Once you know something, you can't imagine not knowing it. Experts struggle to explain simply.","application":"Your product seems obvious to you but confusing to newcomers. Test copy with people unfamiliar with your space."},{"id":34,"name":"Mental Accounting","category":"Buyers & Human Psychology","definition":"People treat money differently based on its source or intended use, even though money is fungible. Framing the same price differently changes perception.","application":"Frame costs in favorable mental accounts: '$3/day' feels different than '$90/month'; 'less than your morning coffee' reframes the expense."},{"id":35,"name":"Regret Aversion","category":"Buyers & Human Psychology","definition":"People avoid actions that might cause regret, even if the expected outcome is positive.","application":"Address regret directly. Money-back guarantees, free trials, and 'no commitment' messaging reduce the fear."},{"id":36,"name":"Bandwagon Effect / Social Proof","category":"Buyers & Human Psychology","definition":"People follow what others are doing. Popularity signals quality and safety.","application":"Show customer counts, testimonials, logos, reviews, and 'trending' indicators. Numbers create confidence."},{"id":37,"name":"Reciprocity Principle","category":"Influencing Behavior","definition":"People feel obligated to return favors. Give first, and people want to give back.","application":"Free content, free tools, and generous free tiers create reciprocal obligation. Give value before asking for anything."},{"id":38,"name":"Commitment & Consistency","category":"Influencing Behavior","definition":"Once people commit to something, they want to stay consistent with that commitment.","application":"Get small commitments first (email signup, free trial). Someone who's taken one step is more likely to take the next."},{"id":39,"name":"Authority Bias","category":"Influencing Behavior","definition":"People defer to experts and authority figures. Credentials and expertise create trust.","application":"Feature expert endorsements, certifications, 'featured in' logos, and thought leadership content."},{"id":40,"name":"Liking / Similarity Bias","category":"Influencing Behavior","definition":"People say yes to those they like and those similar to themselves.","application":"Use relatable spokespeople, founder stories, and community language. 'Built by marketers for marketers' signals similarity."},{"id":41,"name":"Unity Principle","category":"Influencing Behavior","definition":"Shared identity drives influence. 'One of us' is powerful.","application":"Position your brand as part of the customer's tribe. Use insider language and shared values."},{"id":42,"name":"Scarcity / Urgency Heuristic","category":"Influencing Behavior","definition":"Limited availability increases perceived value. Scarcity signals desirability.","application":"Limited-time offers, low-stock warnings, and exclusive access create urgency. Only use when genuine."},{"id":43,"name":"Foot-in-the-Door Technique","category":"Influencing Behavior","definition":"Start with a small request, then escalate. Compliance with small requests leads to compliance with larger ones.","application":"Free trial → paid plan → annual plan → enterprise. Each step builds on the last."},{"id":44,"name":"Door-in-the-Face Technique","category":"Influencing Behavior","definition":"Start with an unreasonably large request, then retreat to what you actually want. The contrast makes the second request seem reasonable.","application":"Show enterprise pricing first, then reveal the affordable starter plan. The contrast makes it feel like a deal."},{"id":45,"name":"Loss Aversion / Prospect Theory","category":"Influencing Behavior","definition":"Losses feel roughly twice as painful as equivalent gains feel good. People work harder to avoid losing than to gain.","application":"Frame in terms of what they'll lose by not acting. 'Don't miss out' beats 'You could gain.'"},{"id":46,"name":"Anchoring Effect","category":"Influencing Behavior","definition":"The first number people see heavily influences subsequent judgments.","application":"Show the higher price first (original price, competitor price, enterprise tier) to anchor expectations."},{"id":47,"name":"Decoy Effect","category":"Influencing Behavior","definition":"Adding a third, inferior option makes one of the original two look better.","application":"A clearly-worse-value 'decoy' pricing tier makes your preferred tier look like the obvious choice."},{"id":48,"name":"Framing Effect","category":"Influencing Behavior","definition":"How something is presented changes how it's perceived. Same facts, different frames.","application":"'90% success rate' and '10% failure rate' are identical but feel different. Frame positively."},{"id":49,"name":"Contrast Effect","category":"Influencing Behavior","definition":"Things seem different depending on what they're compared to.","application":"Show the 'before' state clearly. The contrast with your 'after' makes improvements vivid."},{"id":50,"name":"Charm Pricing / Left-Digit Effect","category":"Pricing Psychology","definition":"Prices ending in 9 seem significantly lower than the next round number. $99 feels much cheaper than $100.","application":"Use .99 or .95 endings for value-focused products. The left digit dominates perception."},{"id":51,"name":"Rounded-Price (Fluency) Effect","category":"Pricing Psychology","definition":"Round numbers feel premium and are easier to process. $100 signals quality; $99 signals value.","application":"Use round prices for premium products ($500/month) and charm prices for value products ($497/month)."},{"id":52,"name":"Rule of 100","category":"Pricing Psychology","definition":"Under $100, percentage discounts seem larger ('20% off'). Over $100, absolute discounts seem larger ('$50 off').","application":"$80 product: '20% off' beats '$16 off'. $500 product: '$100 off' beats '20% off'."},{"id":53,"name":"Price Relativity / Good-Better-Best","category":"Pricing Psychology","definition":"People judge prices relative to the options presented. A middle tier seems reasonable between cheap and expensive.","application":"Offer three tiers with the middle as your target. The expensive tier makes it look reasonable; the cheap tier provides an anchor."},{"id":54,"name":"Hick's Law","category":"Design & Delivery","definition":"Decision time increases with the number and complexity of choices. More options means slower decisions and more abandonment.","application":"Simplify choices. One clear CTA beats three. Fewer form fields beat more."},{"id":55,"name":"AIDA Funnel","category":"Design & Delivery","definition":"Attention → Interest → Desire → Action. The classic customer journey model.","application":"Structure pages and campaigns to move through each stage. Capture attention before building desire."},{"id":56,"name":"Rule of 7","category":"Design & Delivery","definition":"Prospects need roughly 7 touchpoints before converting. One ad rarely converts; sustained presence does.","application":"Build multi-touch campaigns across channels. Retargeting, email sequences, and consistent presence compound."},{"id":57,"name":"Nudge Theory / Choice Architecture","category":"Design & Delivery","definition":"Small changes in how choices are presented significantly influence decisions.","application":"Default selections, strategic ordering, and friction reduction guide behavior without restricting choice."},{"id":58,"name":"BJ Fogg Behavior Model","category":"Design & Delivery","definition":"Behavior = Motivation × Ability × Prompt. All three must be present for action.","application":"High motivation but hard to do = won't happen. Easy but no prompt = won't happen. Design for all three."},{"id":59,"name":"EAST Framework","category":"Design & Delivery","definition":"Make desired behaviors Easy, Attractive, Social, Timely.","application":"Reduce friction (easy), make it appealing (attractive), show others doing it (social), ask at the right moment (timely)."},{"id":60,"name":"COM-B Model","category":"Design & Delivery","definition":"Behavior requires Capability, Opportunity, and Motivation.","application":"Can they do it (capability)? Is the path clear (opportunity)? Do they want to (motivation)? Address all three."},{"id":61,"name":"Activation Energy","category":"Design & Delivery","definition":"The initial energy required to start something. High activation energy prevents action even if the task is easy overall.","application":"Pre-fill forms, offer templates, show quick wins. Make the first step trivially easy."},{"id":62,"name":"North Star Metric","category":"Design & Delivery","definition":"One metric that best captures the value you deliver to customers. Focus creates alignment.","application":"Identify your North Star (active users, completed projects, revenue per customer) and align all efforts toward it."},{"id":63,"name":"The Cobra Effect","category":"Design & Delivery","definition":"When incentives backfire and produce the opposite of the intended result.","application":"Test incentive structures. A referral bonus might attract low-quality referrals that game the system."},{"id":64,"name":"Feedback Loops","category":"Growth & Scaling","definition":"Output becomes input, creating cycles. Positive loops accelerate growth; negative loops create decline.","application":"Build virtuous cycles: more users → more content → better SEO → more users. Identify and strengthen positive loops."},{"id":65,"name":"Compounding","category":"Growth & Scaling","definition":"Small, consistent gains accumulate into large results over time. Early gains matter most.","application":"Consistent content, SEO, and brand building compound. Start early; benefits accumulate exponentially."},{"id":66,"name":"Network Effects","category":"Growth & Scaling","definition":"A product becomes more valuable as more people use it.","application":"Design features that improve with more users: shared workspaces, integrations, marketplaces, communities."},{"id":67,"name":"Flywheel Effect","category":"Growth & Scaling","definition":"Sustained effort creates momentum that eventually maintains itself. Hard to start, easy to maintain.","application":"Content → traffic → leads → customers → case studies → more content. Each element powers the next."},{"id":68,"name":"Switching Costs","category":"Growth & Scaling","definition":"The price (time, money, effort, data) of changing to a competitor. High switching costs create retention.","application":"Increase switching costs ethically: integrations, data accumulation, workflow customization, team adoption."},{"id":69,"name":"Exploration vs. Exploitation","category":"Growth & Scaling","definition":"Balance trying new things (exploration) with optimizing what works (exploitation).","application":"Don't abandon working channels for shiny new ones, but allocate some budget to experiments."},{"id":70,"name":"Critical Mass / Tipping Point","category":"Growth & Scaling","definition":"The threshold after which growth becomes self-sustaining.","application":"Reach critical mass in one segment before expanding. Depth before breadth."},{"id":71,"name":"Survivorship Bias","category":"Growth & Scaling","definition":"Focusing on successes while ignoring the failures that aren't visible.","application":"Study failed campaigns, not just successful ones. The viral hit you're copying had 99 failures you didn't see."}]
+</script>
+<script>
+{
+const KEY='mpf.v2', OLD='mpf.v1', ROUND=10, MAX=3;
+const CATS=['Foundational Thinking','Buyers & Human Psychology','Influencing Behavior','Pricing Psychology','Design & Delivery','Growth & Scaling'];
+const DEF={mode:'quiz',ask:'mixed',cats:[],box:{},round:null,streak:0,best:0,rounds:0,rq:[],shown:false,search:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// display only: typographic quotes (the data and the CSV keep the plain ones)
+const txt=s=>esc(String(s).replace(/(^|[\s(])'/g,'$1‘').replace(/'/g,'’'));
+const icon=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const CHECK=icon('M5 12.5l4.5 4.5L19 7.5'), CROSS=icon('M6.5 6.5l11 11M17.5 6.5l-11 11'), ARROW=icon('M5 12h13M13 6.5l5.5 5.5-5.5 5.5');
+const facts=(...rows)=>`<dl class="facts">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${txt(v)}</dd></div>`).join('')}</dl>`;
+var cards=[], byId={}, S=null;
+
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function shuffled(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+const box=id=>S.box[id]||0;
+const cell=id=>`<i class="cell key l${Math.min(MAX,box(id))}"></i>`;
+const deck=()=>cards.filter(c=>!S.cats.length||S.cats.includes(c.category)).map(c=>c.id);
+function weakest(n,pool){
+  const d=(pool||deck()).map(id=>({id,b:box(id),r:Math.random()}));
+  d.sort((a,b)=>a.b-b.b||a.r-b.r);
+  return d.slice(0,Math.min(n,d.length)).map(x=>x.id);
+}
+function mastery(ids){
+  if(!ids.length) return {pct:0,known:0,n:0};
+  let sum=0,known=0;
+  for(const id of ids){const b=Math.min(box(id),MAX);sum+=b;if(b>=MAX)known++}
+  return {pct:Math.round(sum/(ids.length*MAX)*100),known,n:ids.length};
+}
+
+/* ---- quiz ---- */
+function newRound(ids){
+  const pick=shuffled(ids||weakest(ROUND));
+  S.round={q:pick.map(id=>{
+    const c=byId[id];
+    const kind=S.ask==='mixed'?(Math.random()<.5?'definition':'application'):S.ask;
+    const same=shuffled(cards.filter(x=>x.id!==id&&x.category===c.category)).slice(0,3);
+    const used=new Set(same.map(x=>x.id));
+    for(const x of shuffled(cards)){if(same.length>=3)break;if(x.id!==id&&!used.has(x.id)){same.push(x);used.add(x.id)}}
+    return {id,kind,opts:shuffled(same.map(x=>x.name).concat(c.name))};
+  }),i:0,res:[]};
+}
+function answer(k){
+  const r=S.round, q=r.q[r.i];
+  if(!q||r.res[r.i]!=null||!q.opts[k]) return;
+  const ok=q.opts[k]===byId[q.id].name;
+  r.res[r.i]=ok; r.pick=k;
+  S.box[q.id]=ok?Math.min(MAX,box(q.id)+1):0;
+  S.streak=ok?S.streak+1:0;
+  S.best=Math.max(S.best,S.streak);
+  render();
+  if($('qNext')) $('qNext').focus();
+}
+function nextQ(){
+  const r=S.round;
+  if(!r||r.res[r.i]==null) return;
+  r.i++; r.pick=null;
+  if(r.i>=r.q.length) S.rounds++;
+  render();
+}
+function marks(){
+  const r=S.round, at=r.i+(r.res[r.i]!=null?1:0);
+  return `<div class="marks" role="img" aria-label="${r.res.filter(Boolean).length} right so far, ${at} of ${r.q.length} answered">${r.q.map((_,k)=>
+    r.res[k]==null?`<i class="mark${k===r.i?' now':''}">${k+1}</i>`:r.res[k]?`<i class="mark ok">${CHECK}</i>`:`<i class="mark no">${CROSS}</i>`).join('')}</div>`;
+}
+function quizView(){
+  const p=$('pQuiz'), r=S.round, d=deck();
+  if(!d.length){p.innerHTML='<div class="plate q"><p class="prompt serif">No principles in this filter.</p><div class="go"><button class="btn solid" id="qAll">Show all 71</button></div></div>';$('qAll').onclick=()=>{S.cats=[];newRound();render()};return}
+  if(!r||!r.q.length){newRound()}
+  if(S.round.i>=S.round.q.length) return resultsView();
+  const q=S.round.q[S.round.i], c=byId[q.id], done=S.round.res[S.round.i]!=null, ok=S.round.res[S.round.i];
+  p.innerHTML=`
+    <div class="meta"><p>Question ${S.round.i+1} of ${S.round.q.length}</p>${marks()}</div>
+    <div class="plate q">
+      <p class="prompt serif">${txt(q.kind==='definition'?c.definition:c.application)}</p>
+      <p class="kind">${q.kind==='definition'?'What is this?':'Which principle is at work?'}</p>
+      <div class="opts" role="group" aria-label="Answers">${q.opts.map((n,k)=>{
+        let cls='',ic='';
+        if(done){ if(n===c.name){cls=' right';ic=CHECK} else if(k===S.round.pick){cls=' wrong';ic=CROSS} }
+        return `<button class="opt${cls}" data-k="${k}"${done?' disabled':''}><i>${k+1}</i><span>${txt(n)}</span>${ic}</button>`;
+      }).join('')}</div>
+      ${done?`<div class="learn">
+        <p class="verdict ${ok?'ok':'no'}">${ok?CHECK+'Correct':CROSS+'Not quite — it is'}</p>
+        <h3>${txt(c.name)}</h3>
+        ${q.kind==='definition'?facts(['Marketing application',c.application]):facts(['Definition',c.definition])}
+      </div>
+      <div class="go"><button class="btn solid" id="qNext">${S.round.i===S.round.q.length-1?'See results':'Next question'}${ARROW}</button></div>`:''}
+    </div>`;
+  for(const b of p.querySelectorAll('.opt')) b.onclick=()=>answer(+b.dataset.k);
+  if($('qNext')) $('qNext').onclick=nextQ;
+  $('live').textContent=done?(ok?'Correct. ':'Wrong. The answer is '+c.name+'. ')+c.definition:'';
+  $('keys').innerHTML='<kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next question';
+}
+function resultsView(){
+  const r=S.round, n=r.q.length, s=r.res.filter(Boolean).length;
+  const missed=r.q.filter((q,k)=>!r.res[k]).map(q=>byId[q.id]);
+  const line=s===n?'Every one right. Pick another category, or push the whole deck up.':s>=n*0.7?'Solid round. The ones you missed come back sooner.':'These need another pass — they are queued first next round.';
+  $('pQuiz').innerHTML=`<div class="meta"><p>Round finished</p>${marks()}</div>
+    <div class="plate score">
+      <div class="big">${s}<small> / ${n}</small></div>
+      <p>${esc(line)}</p>
+      ${missed.length?`<ul class="missed">${missed.map(c=>`<li><b>${txt(c.name)}</b><span>${txt(c.definition)}</span></li>`).join('')}</ul>`:''}
+      <div class="go">
+        <button class="btn solid" id="rNext">Next round of ${ROUND}</button>
+        ${missed.length?'<button class="btn" id="rDrill">Drill the '+missed.length+' missed</button>':''}
+      </div>
+    </div>`;
+  $('rNext').onclick=()=>{newRound();render()};
+  if($('rDrill')) $('rDrill').onclick=()=>{S.mode='recall';S.rq=missed.map(c=>c.id);S.shown=false;newRound();render()};
+  $('keys').innerHTML='<kbd>Enter</kbd> next round';
+  $('live').textContent=`Round finished. ${s} of ${n} correct.`;
+}
+
+/* ---- recall ---- */
+function ensureRq(){
+  const d=new Set(deck());
+  S.rq=(S.rq||[]).filter(id=>d.has(id));
+  if(!S.rq.length) S.rq=weakest(20);
+}
+function grade(g){
+  if(!S.rq.length) return;
+  const id=S.rq.shift(), b=box(id);
+  if(g===0){S.box[id]=0;S.rq.splice(Math.min(2,S.rq.length),0,id)}
+  else if(g===1){S.box[id]=Math.max(0,b);S.rq.push(id)}
+  else S.box[id]=Math.min(MAX,b+1);
+  S.shown=false; render();
+}
+function recallView(){
+  ensureRq();
+  const p=$('pRecall'), c=byId[S.rq[0]];
+  if(!c){p.innerHTML='<div class="plate rc"><p class="prompt serif">No principles in this filter.</p></div>';return}
+  p.innerHTML=`
+    <div class="meta"><p>Recall · ${esc(c.category)}</p>
+      <span class="strength">${box(c.id)>=MAX?'Known':(MAX-box(c.id))+' more to know it'}${cell(c.id)}</span></div>
+    <div class="plate rc">
+      <div class="body">
+        <h2 class="name">${txt(c.name)}</h2>
+        ${S.shown?facts(['Definition',c.definition],['Marketing application',c.application]):
+          '<p class="cue">Say the definition and one way you would use it, then check yourself.</p>'}
+      </div>
+      ${S.shown?`<div class="grade">
+          <button class="btn g0" data-g="0"><i aria-hidden="true">1</i>Again</button>
+          <button class="btn" data-g="1"><i aria-hidden="true">2</i>Hard</button>
+          <button class="btn g2" data-g="2"><i aria-hidden="true">3</i>Got it</button>
+        </div>`:'<div class="go"><button class="btn solid" id="rcShow">Show definition</button></div>'}
+    </div>`;
+  if($('rcShow')) $('rcShow').onclick=()=>{S.shown=true;render()};
+  for(const b of p.querySelectorAll('[data-g]')) b.onclick=()=>grade(+b.dataset.g);
+  $('keys').innerHTML='<kbd>Space</kbd> show · <kbd>1</kbd> again · <kbd>2</kbd> hard · <kbd>3</kbd> got it';
+  $('live').textContent=S.shown?c.definition:c.name;
+}
+
+/* ---- reference ---- */
+function browseView(){
+  const term=(S.search||'').trim().toLowerCase();
+  const hit=c=>(!S.cats.length||S.cats.includes(c.category))&&
+    (!term||(c.name+' '+c.definition+' '+c.application).toLowerCase().includes(term));
+  const list=cards.filter(hit);
+  const groups=CATS.map(cat=>({cat,items:list.filter(c=>c.category===cat)})).filter(g=>g.items.length);
+  $('pBrowse').innerHTML=`
+    <div class="search"><input id="q" type="search" placeholder="Search 71 principles" value="${esc(S.search||'')}" aria-label="Search principles"></div>
+    <p class="meta">${list.length} of ${cards.length} shown</p>
+    ${groups.map(g=>`<div class="group"><h2>${esc(g.cat)}<em>${g.items.length}</em></h2>
+      ${g.items.map(c=>{const b=box(c.id),st=b>=MAX?'known':b?'learning':'';
+        return `<article class="item"><div><h3>${txt(c.name)}</h3>${st?`<span class="strength">${cell(c.id)}${st==='known'?'Known':'Learning'}</span>`:''}</div>
+        <div><p>${txt(c.definition)}</p><p class="ap">${txt(c.application)}</p></div></article>`}).join('')}
+      </div>`).join('')||'<div class="none"><p>Nothing matches that search.</p><button class="btn" id="qClear">Clear search</button></div>'}`;
+  const q=$('q');
+  q.oninput=()=>{S.search=q.value;const at=q.selectionStart;browseView();const n=$('q');n.focus();n.setSelectionRange(at,at);save()};
+  if($('qClear')) $('qClear').onclick=()=>{S.search='';browseView();$('q').focus();save()};
+  $('keys').innerHTML='';
+}
+
+/* ---- chrome ---- */
+function railView(){
+  const all=cards.map(c=>c.id), m=mastery(all);
+  $('mN').textContent=m.pct;
+  $('mP').textContent=`${m.known} of ${m.n} principles known`;
+  $('sStreak').textContent=S.streak; $('sBest').textContent=S.best; $('sRounds').textContent=S.rounds;
+  $('catList').innerHTML=CATS.map(cat=>{
+    const ids=cards.filter(c=>c.category===cat).map(c=>c.id), mm=mastery(ids);
+    return `<button data-cat="${esc(cat)}" aria-pressed="${S.cats.includes(cat)}">
+      <span class="row">${S.cats.includes(cat)?CHECK:''}<b>${esc(cat)}</b><em>${mm.known}/${mm.n}</em></span>
+      <span class="cells" aria-hidden="true">${ids.map(id=>`<i class="cell l${Math.min(MAX,box(id))}" title="${esc(byId[id].name)}"></i>`).join('')}</span></button>`;
+  }).join('');
+  for(const b of $('catList').children) b.onclick=()=>{
+    const cat=b.dataset.cat;
+    S.cats=S.cats.includes(cat)?S.cats.filter(x=>x!==cat):S.cats.concat(cat);
+    if(S.cats.length===CATS.length) S.cats=[];
+    S.round=null; S.rq=[]; S.shown=false; render();
+  };
+  $('catAll').hidden=!S.cats.length;
+  $('askSel').value=S.ask;
+}
+function render(){
+  for(const [tab,pane,mode] of [['tQuiz','pQuiz','quiz'],['tRecall','pRecall','recall'],['tBrowse','pBrowse','browse']]){
+    const on=S.mode===mode;
+    $(tab).setAttribute('aria-selected',String(on));
+    $(pane).hidden=!on;
+  }
+  if(S.mode==='quiz') quizView(); else if(S.mode==='recall') recallView(); else browseView();
+  railView(); save();
+}
+
+function csv(){
+  const q=s=>/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  return cards.map(c=>[c.name,`${c.definition}<br><br><b>Application:</b> ${c.application}`,
+    c.category.replace(/ & /g,'_and_').replace(/ /g,'_')].map(q).join(',')).join('\n')+'\n';
+}
+function bind(){
+  // move focus off the tab, so Space and the number keys act on the card
+  const go=m=>{
+    S.mode=m; render();
+    const f=m==='recall'?$('pRecall').querySelector('button'):m==='browse'?$('q'):null;
+    if(f) f.focus(); else if(document.activeElement&&document.activeElement.closest('.tabs')) document.activeElement.blur();
+  };
+  $('tQuiz').onclick=()=>go('quiz');
+  $('tRecall').onclick=()=>go('recall');
+  $('tBrowse').onclick=()=>go('browse');
+  $('catAll').onclick=()=>{S.cats=[];S.round=null;S.rq=[];render()};
+  $('askSel').onchange=e=>{S.ask=e.target.value;if(S.round&&S.round.res[S.round.i]==null)newRound();render()};
+  let armed=0;
+  $('reset').onclick=()=>{
+    const b=$('reset');
+    if(!armed){b.textContent='Click again to erase';b.style.color='var(--negative)';
+      armed=setTimeout(()=>{armed=0;b.textContent='Reset all progress';b.style.color=''},3500);return}
+    clearTimeout(armed);armed=0;b.textContent='Reset all progress';b.style.color='';
+    S.box={};S.streak=0;S.best=0;S.rounds=0;S.round=null;S.rq=[];S.shown=false;render();
+  };
+  $('copyCsv').onclick=async()=>{
+    const text=csv();
+    try{await navigator.clipboard.writeText(text);$('csvMsg').textContent=`Copied ${cards.length} rows. Paste into a .csv file and import it into Anki.`}
+    catch(e){
+      const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();
+      let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+      t.remove();
+      $('csvMsg').textContent=ok?`Copied ${cards.length} rows.`:'Copying was blocked here. Use anki.csv instead.';
+    }
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    const t=e.target.tagName;
+    if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+    if(S.mode==='quiz'){
+      if(/^[1-4]$/.test(e.key)) answer(+e.key-1);
+      else if(e.key==='Enter'||e.key==='ArrowRight'){
+        if(t==='BUTTON'&&e.key==='Enter') return;
+        e.preventDefault();
+        if(S.round&&S.round.i>=S.round.q.length){newRound();render()} else nextQ();
+      }
+    }else if(S.mode==='recall'){
+      if(e.key===' '||e.key==='Enter'){if(t==='BUTTON')return;e.preventDefault();if(!S.shown){S.shown=true;render()}}
+      else if(S.shown&&/^[1-3]$/.test(e.key)) grade(+e.key-1);
+    }
+  });
+  addEventListener('claude:export',e=>e.detail.setRows('#pBrowse',cards.map(c=>({
+    Principle:c.name,Category:c.category,Definition:c.definition,'Marketing application':c.application,
+    Status:box(c.id)>=MAX?'Known':box(c.id)?'Learning':'New'
+  }))));
+}
+
+function start(data,snap){
+  cards=data; byId=Object.fromEntries(cards.map(c=>[c.id,c]));
+  let saved=(snap&&snap.mode)?snap:read(KEY);
+  if(!saved){ const old=read(OLD); if(old&&old.known){saved={box:{}};for(const id of old.known) saved.box[id]=MAX;} }
+  S=Object.assign({},DEF,saved||{});
+  S.box=S.box||{}; S.cats=(S.cats||[]).filter(c=>CATS.includes(c));
+  for(const k of Object.keys(S.box)) if(!byId[k]) delete S.box[k];
+  if(!['quiz','recall','browse'].includes(S.mode)) S.mode='quiz';
+  if(!['mixed','definition','application'].includes(S.ask)) S.ask='mixed';
+  if(S.round&&(!S.round.q||!S.round.q.length||S.round.q.some(q=>!byId[q.id]))) S.round=null;
+  bind(); render();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+async function getData(){
+  try{
+    const r=await fetch('principles.json');
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    if(Array.isArray(d)&&d.length) return d;
+    throw new Error('empty');
+  }catch(e){ return JSON.parse($('data').textContent); } // inline fallback, e.g. opened via file://
+}
+const boot=snap=>getData().then(d=>start(d,snap));
+window.claude?.hot?.ready?window.claude.hot.ready(d=>boot(d)):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
